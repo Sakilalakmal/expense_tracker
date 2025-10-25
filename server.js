@@ -5,10 +5,14 @@ const express = require("express");
 const rateLimiter = require("./middleware/rateLimiter");
 const router = require("./routes/transaction");
 const { sql } = require("./config/database");
+const { default: job } = require("./config/cron");
+
 
 const PORT = process.env.PORT || 8000;
 
 const app = express();
+
+if(process.env.NODE_ENV === "production") job.start();
 
 app.use(express.json());
 app.use(rateLimiter);
@@ -31,6 +35,10 @@ async function initDatabase() {
     process.exit(1); // status code one to failure , 0 success
   }
 }
+
+app.get("/api/health",(req,res)=>{
+  res.status(200).json({status:"OK"});
+})
 
 app.use("/api/transactions", router);
 
